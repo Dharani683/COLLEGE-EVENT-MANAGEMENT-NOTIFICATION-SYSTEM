@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Event Management System Frontend</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* Basic Reset and Variables */
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --secondary-color: #6c757d; /* Gray */
+            --success-color: #28a745; /* Green */
+            --danger-color: #dc3545; /* Red */
+            --background-light: #f8f9fa;
+            --card-background: #ffffff;
+            --text-color: #343a40;
+            --border-color: #dee2e6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* --- Header --- */
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+
+        /* --- Main Layout and Cards --- */
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        /* Adjust layout for larger screens */
+        @media (min-width: 900px) {
+            main {
+                grid-template-columns: 1fr 2fr;
+                grid-template-areas: 
+                    "notifications view-events"
+                    "add-event view-events";
+            }
+            #notifications { grid-area: notifications; }
+            #add-event { grid-area: add-event; }
+            #view-events { grid-area: view-events; }
+        }
+
+        .card {
+            background: var(--card-background);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        /* --- Notification Banner --- */
+        .notification-banner {
+            background-color: #fff3cd; /* Light warning color */
+            border-left: 5px solid orange;
+            padding: 20px;
+        }
+
+        #notification-list {
+            list-style: none;
+        }
+
+        #notification-list li {
+            padding: 8px 0;
+            font-weight: 500;
+            color: #856404; /* Darker text */
+        }
+
+        /* --- Form Styling --- */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="time"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1em;
+        }
+
+        /* Split inputs for date/time on wide screens */
+        .half-width {
+            display: inline-block;
+            width: 49%;
+        }
+        .half-width:first-child {
+            margin-right: 2%;
+        }
+        @media (max-width: 768px) {
+            .half-width {
+                width: 100%;
+                margin-right: 0 !important;
+            }
+        }
+
+
+        /* --- Button Styling --- */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            text-align: center;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn.primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn.delete-btn {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+
+        .btn.delete-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* --- Table Styling --- */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th, table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table th {
+            background-color: var(--background-light);
+            font-weight: bold;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        table tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid var(--border-color);
+            color: var(--secondary-color);
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏛️ College Events & Notification System</h1>
+    </header>
+
+    <main>
+        <section id="notifications" class="card notification-banner">
+            <h2><i class="fas fa-bell"></i> Upcoming Events (Notifications)</h2>
+            <p style="margin-bottom: 15px;">*This data must be loaded dynamically by the Python backend.</p>
+            <ul id="notification-list">
+                <li><i class="fas fa-calendar-day"></i> Annual Tech Fest is in 2 days! (2025-11-13)</li>
+                <li><i class="fas fa-calendar-day"></i> Inter-College Debate on 2025-11-15.</li>
+                <li><i class="fas fa-calendar-check"></i> **No urgent events this week.** (If functional)</li>
+            </ul>
+        </section>
+
+        <section id="add-event" class="card">
+            <h2><i class="fas fa-plus-circle"></i> Add New Event</h2>
+            <form action="/add_event" method="POST" id="event-form">
+                <div class="form-group">
+                    <label for="title">Event Title:</label>
+                    <input type="text" id="title" name="title" required placeholder="e.g., Guest Lecture on AI">
+                </div>
+                <div class="form-group half-width">
+                    <label for="date">Date (YYYY-MM-DD):</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+                <div class="form-group half-width">
+                    <label for="time">Time:</label>
+                    <input type="time" id="time" name="time">
+                </div>
+                <div class="form-group">
+                    <label for="location">Location:</label>
+                    <input type="text" id="location" name="location" required placeholder="e.g., Main Auditorium, Room 301">
+                </div>
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <textarea id="description" name="description" rows="3" required placeholder="Brief summary of the event..."></textarea>
+                </div>
+                <button type="submit" class="btn primary"><i class="fas fa-paper-plane"></i> Schedule Event</button>
+            </form>
+        </section>
+        
+        <section id="view-events" class="card">
+            <h2><i class="fas fa-list"></i> All Scheduled Events</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Location</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>101</td>
+                            <td>Science Expo</td>
+                            <td>2026-03-10</td>
+                            <td>10:00</td>
+                            <td>Main Auditorium</td>
+                            <td><a href="/delete/101" class="btn delete-btn">Delete</a></td>
+                        </tr>
+                        <tr>
+                            <td>102</td>
+                            <td>Annual Sports Day</td>
+                            <td>2026-04-25</td>
+                            <td>08:00</td>
+                            <td>College Ground</td>
+                            <td><a href="/delete/102" class="btn delete-btn">Delete</a></td>
+                        </tr>
+                        <tr>
+                            <td>103</td>
+                            <td>Debate Finals</td>
+                            <td>2025-11-15</td>
+                            <td>14:30</td>
+                            <td>Seminar Hall B</td>
+                            <td><a href="/delete/103" class="btn delete-btn">Delete</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Event Management System Frontend Demo</p>
+    </footer>
+</body>
+</html>
